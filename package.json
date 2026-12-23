@@ -1,17 +1,33 @@
 {
-  "name": "new-folder",
+  "name": "tamil-transliteration-playwright-suite",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Automated Playwright E2E test suite validating Romanized Tamil (Tanglish) to Tamil Unicode transliteration across 35 functional, negative, and real-time UI scenarios.",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:list": "playwright test --list",
+    "typecheck": "tsc --noEmit",
+    "report": "playwright show-report"
   },
-  "keywords": [],
-  "author": "",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AK-29-Shay/tamil-transliteration-playwright-suite.git"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "e2e-testing",
+    "tamil",
+    "transliteration",
+    "qa-automation"
+  ],
+  "author": "Akshayan Ilankovan",
   "license": "ISC",
   "type": "commonjs",
-  "dependencies": {
+  "devDependencies": {
     "@playwright/test": "^1.58.1",
-    "xlsx": "^0.18.5"
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
   }
 }

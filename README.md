@@ -1,128 +1,94 @@
-# IT23587106 - Tamil Transliteration Testing Suite
+# Tamil Transliteration Playwright Test Suite
 
-[![Playwright Tests](https://img.shields.io/badge/Tests-Playwright-green)](https://playwright.dev/)
-[![TypeScript](https://img.shields.io/badge/Language-TypeScript-blue)](https://www.typescriptlang.org/)
-[![License: ISC](https://img.shields.io/badge/License-ISC-yellow.svg)](https://opensource.org/licenses/ISC)
+[![CI](https://github.com/AK-29-Shay/tamil-transliteration-playwright-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/AK-29-Shay/tamil-transliteration-playwright-suite/actions/workflows/ci.yml)
+[![Playwright](https://img.shields.io/badge/Playwright-1.58-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![License: ISC](https://img.shields.io/badge/License-ISC-yellow.svg)](LICENSE)
 
-## 📋 Project Overview
+Automated end-to-end **Playwright + TypeScript** test suite verifying Romanized Tamil (**Tanglish**) to **Tamil Unicode (`\u0B80–\u0BFF`)** transliteration on [tamil.changathi.com](https://tamil.changathi.com/).
 
-This project contains automated end-to-end tests for validating **Tamil Transliteration** functionality on [tamil.changathi.com](https://tamil.changathi.com/). The test suite verifies the conversion of Romanized Tamil (Tanglish) text to Tamil Unicode characters.
+## Problem Statement
 
-## 🎯 Test Coverage
+Romanized Tamil input tools must handle everyday vocabulary, tense inflections, mixed English-Tamil ("code-mixed") sentences, punctuation, numbers, and colloquial slang reliably in real time. Manual regression testing across dozens of linguistic edge cases is slow and error-prone. This suite automates **35 structured test cases** covering positive functional, robustness/negative, and live UI update scenarios.
 
-The test suite covers various scenarios including:
+## Key Features & Test Coverage (35 Tests)
 
-| Category | Description |
-|----------|-------------|
-| **Greetings** | Daily greeting phrases |
-| **Tenses** | Present, Past, Future tense conversions |
-| **Grammar** | Simple, Imperative, Interrogative, Negation |
-| **Special Cases** | Numbers, Punctuation, Slang expressions |
-| **Plural Forms** | Plural noun phrases |
+| Category | Test IDs | Count | What Is Verified |
+| --- | --- | :---: | --- |
+| **Positive Functional** | `Pos_Fun_0001` – `Pos_Fun_0024` | 24 | Greetings, present/past/future tenses, imperative requests, interrogatives, negation, plural nouns, slang, phone/number handling, mixed Tanglish-English clauses, and long multi-sentence paragraphs |
+| **Negative / Robustness** | `Neg_Fun_0001` – `Neg_Fun_0010` | 10 | Heavy slang abbreviations, vowel omissions, technical jargon code-mixing, regional dialects, special characters/punctuation, elongated movie dialogue slang |
+| **Real-Time UI** | `Pos_UI_0001` | 1 | Progressive keystroke updates, Tamil Unicode conversion on word completion, continuous multi-word input, and textarea editability |
 
-### Test Case Categories
+## Tech Stack
 
-- **Pos_Fun_0001-0009**: Positive functional tests for short phrases (≤30 characters)
-- Various domains: Greeting, Daily language, Slang, Punctuation/numbers
+- **Test Runner:** Playwright (`@playwright/test`)
+- **Language:** TypeScript (strict mode, `noUnusedLocals`)
+- **CI:** GitHub Actions (typecheck + Playwright test discovery on every push/PR; manual `workflow_dispatch` option for live E2E against `tamil.changathi.com`)
 
-## 🛠️ Tech Stack
+## Architecture
 
-- **Test Framework**: [Playwright](https://playwright.dev/) v1.58.1
-- **Language**: TypeScript
-- **Package Manager**: npm
+```mermaid
+flowchart LR
+    A[Playwright Test Runner] --> B[tests/tamil-transliteration.spec.ts]
+    B --> C[Chromium Headless Browser]
+    C --> D["tamil.changathi.com (#transliterateTextarea)"]
+    D --> E["Unicode Range Assertion (U+0B80-U+0BFF)"]
+    E --> F[List & HTML Reporter + Trace on Retry]
+```
 
-## 📦 Installation
+## Project Structure
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/IT23587106.git
-   cd IT23587106
-   ```
+```text
+.
+├── .github/workflows/ci.yml           # Typecheck, discovery check & optional live E2E
+├── tests/
+│   └── tamil-transliteration.spec.ts  # 35 Playwright E2E test cases
+├── playwright.config.ts               # Test dir, retries, HTML reporter & trace config
+├── tsconfig.json                      # Strict TypeScript checking
+├── package.json                       # npm scripts & devDependencies
+├── LICENSE                            # ISC License
+└── README.md
+```
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+## Setup & Installation
 
-3. **Install Playwright browsers**
-   ```bash
-   npx playwright install
-   ```
-
-## 🚀 Running Tests
-
-### Run all tests
 ```bash
-npx playwright test
+git clone https://github.com/AK-29-Shay/tamil-transliteration-playwright-suite.git
+cd tamil-transliteration-playwright-suite
+npm install
+npx playwright install chromium
 ```
 
-### Run tests with UI mode
+## Running Tests & Verification
+
 ```bash
-npx playwright test --ui
+# Type-check TypeScript sources
+npm run typecheck
+
+# List all discovered tests (offline check)
+npm run test:list
+
+# Execute all 35 E2E tests (requires internet access to tamil.changathi.com)
+npm test
+
+# Interactive UI mode or headed browser
+npm run test:ui
+npm run test:headed
+
+# Open HTML report from last run
+npm run report
 ```
 
-### Run tests in headed mode (visible browser)
-```bash
-npx playwright test --headed
-```
+## Author
 
-### Run a specific test
-```bash
-npx playwright test -g "Pos_Fun_0001"
-```
+- **Akshayan Ilankovan** — [GitHub (`AK-29-Shay`)](https://github.com/AK-29-Shay)
+- Built originally as part of the SLIIT ITPM QA Automation module.
 
-### Generate HTML report
-```bash
-npx playwright show-report
-```
+## Limitations & Notes
 
-## 📁 Project Structure
+- Tests target the third-party site `tamil.changathi.com`; live execution depends on external availability and latency, so default CI validates strict TypeScript compilation and test discovery without flaking on third-party uptime. Trigger **Actions → CI → Run workflow (`run_live_e2e=true`)** for live runs.
+- Negative/robustness scenarios (`Neg_Fun_0001`–`0010`) verify non-empty handled input without throwing runtime errors because colloquial/abbreviated transliteration output is non-deterministic on the target site.
 
-```
-IT23587106/
-├── IT23587106.ts          # Main test file with all test cases
-├── playwright.config.ts   # Playwright configuration
-├── package.json           # Project dependencies
-├── .gitignore            # Git ignore rules
-└── README.md             # Project documentation
-```
+## License
 
-## ⚙️ Configuration
-
-The Playwright configuration (`playwright.config.ts`) includes:
-
-- **Test Directory**: Root folder (`./`)
-- **Test Match Pattern**: `**/*.ts`
-- **Timeout**: 30 seconds per test
-- **Browser Mode**: Headless (default)
-
-## 📝 Test Case Format
-
-Each test case follows the naming convention:
-```
-Pos_Fun_XXXX - [Description]
-```
-
-Test metadata includes:
-- **Domain**: Type of text (Greeting, Daily language, Slang, etc.)
-- **Grammar**: Grammatical structure (Simple, Imperative, etc.)
-- **Length**: S (Short ≤30 chars), M (Medium), L (Long)
-
-## 🔍 Validation Criteria
-
-Tests validate that:
-1. Input text is successfully converted
-2. Output contains Tamil Unicode characters (range: `\u0B80-\u0BFF`)
-3. Original Romanized text is transformed
-
-## 👨‍💻 Author
-
-**Student ID**: IT23587106
-
-## 📄 License
-
-This project is licensed under the ISC License.
-
----
-
-*This project is part of the ITPM module at SLIIT.*
+Licensed under the [ISC License](LICENSE).
