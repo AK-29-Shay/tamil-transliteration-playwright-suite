@@ -1,10 +1,14 @@
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './',
-  testMatch: '**/*.ts',
-  timeout: 30000,
+  testDir: './tests',
+  testMatch: '**/*.spec.ts',
+  timeout: 30_000,
+  retries: process.env.CI ? 1 : 0,
+  reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     headless: true,
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
   },
 });

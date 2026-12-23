@@ -387,11 +387,13 @@ test('Pos_UI_0001 - Verify real-time transliteration updates', async ({ page }) 
   await inputBox.pressSequentially('va', { delay: 100 });
   await page.waitForTimeout(300);
   const valueAfterVa = await inputBox.inputValue();
+  expect(valueAfterVa.length).toBeGreaterThan(0);
   
   // Step 2: Continue typing and check real-time conversion
   await inputBox.pressSequentially('na', { delay: 100 });
   await page.waitForTimeout(300);
   const valueAfterVana = await inputBox.inputValue();
+  expect(valueAfterVana.length).toBeGreaterThanOrEqual(valueAfterVa.length);
   
   // Step 3: Complete a word with space to trigger full conversion
   await inputBox.pressSequentially('kkam ', { delay: 100 });
